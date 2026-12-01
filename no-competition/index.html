@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audit Procedure Assessment</title>
+<title>Audit Procedure Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -106,8 +106,8 @@
 <body>
 <div id="top-stripe"></div>
 <div id="start-screen">
-  <div class="brand-tag">Audit Procedure Assessment</div>
-  <h1>Test your audit procedure knowledge</h1>
+  <div class="brand-tag">Audit Procedure Practice</div>
+  <h1>Practice your audit procedure knowledge</h1>
   <p>Answer each question carefully. A <strong>30-second timer</strong> runs for each question. Try to answer as accurately as you can.</p>
   <div class="meta-row">
     <div class="meta-item"><span class="num">10</span><span class="lbl">Questions</span></div>
@@ -138,7 +138,7 @@
   </div>
   <div class="q-progress"><div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div></div>
   <div class="q-card">
-    <div class="q-eyebrow" id="q-eyebrow">Question 1 of 17</div>
+    <div class="q-eyebrow" id="q-eyebrow">Question 1 of 10</div>
     <div class="q-text" id="q-text"></div>
   </div>
   <div class="reading-bar-wrap" id="reading-bar-wrap">
@@ -147,14 +147,17 @@
   </div>
   <div class="answers hidden" id="answers"></div>
   <div class="feedback-row empty" id="feedback"></div>
-  <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>Continue →</button>
+  <button class="btn-next" id="btn-next" onclick="showPause()" disabled>Continue →</button>
+</div>
+<div id="pause-screen" style="display:none;position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;">
+  <div id="pause-text" style="font-weight:600;"></div>
+  <button class="btn-primary" id="pause-continue" onclick="nextQuestion()" style="visibility:hidden">Continue →</button>
 </div>
 <div id="end-screen">
   <div class="end-eyebrow">Exercise complete</div>
   <h2>Exercise complete.</h2>
-  <p class="end-sub">Thank you for completing the training exercise.</p>
+  <p class="end-sub">Thank you for completing the practice exercise.</p>
   <div class="score-display" id="final-score">0 <span>pts</span></div>
-  <div class="summary-box" id="summary-box"></div>
   <div class="record-note" id="score-record-note">📋 Please write down your final score before continuing to the next part of the study.</div>
   <div class="record-note" style="margin-top:8px">↩️ When you are ready, please return to the Qualtrics survey to continue the study.</div>
   <div class="save-status" id="save-status"></div>
@@ -176,7 +179,7 @@ const questionGroups = [
   [{q:"What is the primary purpose of a financial statement audit?",options:["To detect all fraud within a company","To guarantee the accuracy of all financial statement figures","To prepare financial statements on behalf of the client","To provide reasonable assurance that financial statements are free of material misstatement"],correct:3}],
 
   // HARD 1 — Group 1: Direction of vouching (hardest in group)
-  [{q:"You want to ensure that transactions included in the sales journal are supported by receiving documents (e.g., purchase orders, bill of lading, sales invoices).\n\nDoes this procedure need to be performed in a specific direction?",options:["No, direction does not matter for this procedure","Yes, but the direction depends on the size of the transaction being tested","Yes, you should trace from the receiving documents to the sales journal","Yes, you should vouch from the sales journal back to the receiving documents"],correct:3}],
+  [{q:"You want to ensure that transactions included in the sales journal are supported by source documents (e.g., purchase orders, bill of lading, sales invoices).\n\nDoes this procedure need to be performed in a specific direction?",options:["No, direction does not matter for this procedure","Yes, but the direction depends on the size of the transaction being tested","Yes, you should trace from the source documents to the sales journal","Yes, you should vouch from the sales journal back to the source documents"],correct:3}],
 
   // HARD 2 — Group 2: Rights and obligations assertion (hardest in group)
   [{q:"While reviewing the client's accounts receivable balance, you want to determine whether any receivables have been pledged as collateral or factored to a third party.\n\nWhich assertion(s) would you be addressing by performing these procedures?",options:["Completeness","Existence/Occurrence","Rights and obligations","Valuation/Accuracy"],correct:2}],
@@ -255,7 +258,7 @@ function startReadingPhase(){
     const pct=((7-readTimeLeft)/7)*100;
     fill.style.width=pct+'%';
     if(readTimeLeft<=6)label.textContent=`Answers appear in ${readTimeLeft}s…`;
-    if(readTimeLeft<=0){clearInterval(readInt);wrap.classList.remove('visible');answers.classList.remove('hidden');label.textContent='Read the question — answers appear in 7s';startTimer();}
+    if(readTimeLeft<=0){clearInterval(readInt);wrap.classList.remove('visible');answers.classList.remove('hidden');label.textContent='Read the question — answers appear in 7s';qStart=Date.now(); startTimer();}
   },1000);
 }
 function startTimer(){
@@ -281,7 +284,7 @@ function selectAns(idx){
   const correctIdx=q._shuffledCorrect;
   if(idx===correctIdx){
     btns[idx].classList.add('correct');
-    const m=mult(streak);const pts=Math.round(BASE_PTS*m);
+    const m=mult(streak); const pts=Math.round(BASE_PTS*m);
     score+=pts;streak++;maxStreak=Math.max(maxStreak,streak);correctCount++;ok=true;
     fb.textContent='✓  Correct!';fb.className='feedback-row correct';
   }else{
@@ -305,15 +308,19 @@ function expire(){
   qLog.push({answerChosen:'none',wasCorrect:false,timeTaken:TIMER_SEC,timedOut:true});
   document.getElementById('btn-next').disabled=false;
 }
-function nextQuestion(){cQ++;if(cQ>=questions.length)endGame();else loadQ();}
+function showPause(){
+  document.getElementById('pause-text').textContent=`Question ${cQ+1} of ${questions.length} complete.`;
+  document.getElementById('pause-screen').style.display='flex';
+  const b=document.getElementById('pause-continue');
+  b.style.visibility='hidden';
+  setTimeout(()=>b.style.visibility='visible', 2000);
+}
+function nextQuestion(){document.getElementById('pause-screen').style.display='none';cQ++;if(cQ>=questions.length)endGame();else loadQ();}
 function endGame(){
   document.getElementById('game-screen').style.display='none';
   document.getElementById('end-screen').style.display='block';
   document.getElementById('final-score').innerHTML=`${score} <span>pts</span>`;
   document.getElementById('top-stripe').style.width='100%';
-  const acc=Math.round((correctCount/questions.length)*100);
-  const sb=document.getElementById('summary-box');
-  sb.innerHTML=`<div class="summary-header"><span>Your Results</span></div><div class="summary-row"><span class="summary-label">Questions answered</span><span class="summary-value">${questions.length}</span></div><div class="summary-row"><span class="summary-label">Correct answers</span><span class="summary-value">${correctCount} / ${questions.length}</span></div><div class="summary-row"><span class="summary-label">Accuracy</span><span class="summary-value">${acc}%</span></div>`;
   // Save to Netlify
   const payload={condition:CONDITION,participantId:new URLSearchParams(window.location.search).get('pid')||'N/A',finalScore:score,correctAnswers:correctCount,totalQuestions:questions.length,accuracy:Math.round((correctCount/questions.length)*100),maxStreak,totalTime:Math.round((Date.now()-gameStart)/1000),timedOut:timedOutCount,questionOrder:questionOrder,questions:qLog,tabSwitches,timeAwayMs};
   // Store score + condition for Teams chat to read (same Netlify domain = shared localStorage)
