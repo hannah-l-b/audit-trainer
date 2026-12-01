@@ -779,7 +779,7 @@ function standingsAt(q){
   return {rows,average,gap:Math.round(mine-average),rank:rows.findIndex(r=>r.you)+1,above:mine>=average};
 }
 function statusText(st){
-  if(st.above) return "You are not currently flagged.";
+  if(st.above) return "You will not be flagged.";
   return `You are ${Math.abs(st.gap)} pts below the review line.`;
 }
 function boardRows(st,cls){
@@ -827,12 +827,12 @@ function showLeaderboard(){
   document.getElementById('lb-overlay-sub').textContent=`After question ${cQ+1} of ${questions.length}`;
   renderBoard(st);
   document.getElementById('lb-status').textContent=statusText(st);
-  // Manager message after every question; wording matched with the team version
-  const msg=last.wasCorrect
-    ? 'Correct. That counts toward your ranking.'
-    : 'Missed. That affects your ranking. Focus on the next one.';
-  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME} (engagement manager): ${msg}`;
-  document.getElementById('lb-ticker').style.display='';
+  // Manager message only after a miss or timeout
+  const ticker=document.getElementById('lb-ticker');
+  if(!last.wasCorrect){
+    document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME}: Missed. That affects your ranking. Focus on the next one.`;
+    ticker.style.display='';
+  } else ticker.style.display='none';
   const cont=document.getElementById('lb-continue');
   cont.classList.remove('visible');
   setTimeout(()=>cont.classList.add('visible'), 2000);
