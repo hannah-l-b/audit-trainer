@@ -523,12 +523,8 @@ const BASE_PTS  = 100;
 const CIRC      = 188.5;
 const STREAK_MESSAGES = {};
 for(let n=2;n<=10;n++) STREAK_MESSAGES[n]={msg:`${n} in a row. Don't lose your streak.`,cls:""};
-const MISS_MESSAGES = [
-  "The engagement manager is tracking you.",
-  "This response has been logged.",
-  "Your performance has been recorded.",
-  "Your engagement manager will review your responses." 
-];
+// Manager name from URL param (?manager=...), same as the team version
+const MANAGER_NAME = new URLSearchParams(window.location.search).get('manager') || 'Laura Wardwell';
 // Questions organized in scenario groups
 // Groups are shuffled as units; questions within each group stay in order
 const questionGroups = [
@@ -831,11 +827,12 @@ function showLeaderboard(){
   document.getElementById('lb-overlay-sub').textContent=`After question ${cQ+1} of ${questions.length}`;
   renderBoard(st);
   document.getElementById('lb-status').textContent=statusText(st);
-  const ticker=document.getElementById('lb-ticker');
-  if(!last.wasCorrect){
-    document.getElementById('lb-ticker-text').textContent=MISS_MESSAGES[qLog.filter(e=>!e.wasCorrect).length % MISS_MESSAGES.length];
-    ticker.style.display='';
-  } else ticker.style.display='none';
+  // Manager message after every question; wording matched with the team version
+  const msg=last.wasCorrect
+    ? 'Correct. That counts toward your ranking.'
+    : 'Missed. That affects your ranking. Focus on the next one.';
+  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME} (engagement manager): ${msg}`;
+  document.getElementById('lb-ticker').style.display='';
   const cont=document.getElementById('lb-continue');
   cont.classList.remove('visible');
   setTimeout(()=>cont.classList.add('visible'), 2000);
@@ -859,7 +856,7 @@ function endGame(){
   avgEl.style.cssText='display:block;border-radius:10px;padding:12px 20px;margin-bottom:12px;font-size:0.875rem;font-weight:600;text-align:center;background:rgba(184,146,42,0.1);border:1px solid rgba(184,146,42,0.4);color:#92400E;';
   avgEl.textContent=statusText(st);
 
-  const payload={condition:CONDITION,participantId:new URLSearchParams(window.location.search).get('pid')||'N/A',finalScore:score,correctAnswers:correctCount,totalQuestions:questions.length,accuracy:Math.round((correctCount/questions.length)*100),maxStreak,totalTime:Math.round((Date.now()-gameStart)/1000),timedOut:timedOutCount,questionOrder,questions:qLog,tabSwitches,timeAwayMs,leaderboardScores:st.rows.map(r=>r.score),finalRank:st.rank,rivalPatterns:RIVAL_PATTERNS,finalGapToLine:st.gap,aboveAverage};
+  const payload={condition:CONDITION,participantId:new URLSearchParams(window.location.search).get('pid')||'N/A',managerName:MANAGER_NAME,finalScore:score,correctAnswers:correctCount,totalQuestions:questions.length,accuracy:Math.round((correctCount/questions.length)*100),maxStreak,totalTime:Math.round((Date.now()-gameStart)/1000),timedOut:timedOutCount,questionOrder,questions:qLog,tabSwitches,timeAwayMs,leaderboardScores:st.rows.map(r=>r.score),finalRank:st.rank,rivalPatterns:RIVAL_PATTERNS,finalGapToLine:st.gap,aboveAverage};
   try { localStorage.setItem('participantScore', score); localStorage.setItem('participantCondition', CONDITION); localStorage.setItem('aboveAverage', aboveAverage); } catch(e){}
   fetch('/.netlify/functions/save-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(r=>r.json())
