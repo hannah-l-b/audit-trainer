@@ -506,7 +506,7 @@ const CIRC      = 188.5;
 const STREAK_MESSAGES = {};
 for(let n=2;n<=10;n++) STREAK_MESSAGES[n]={msg:`${n} in a row. Don't lose your team's streak.`,cls:""};
 // Teammate points follow a fixed pattern (7 of 10), identical for every participant
-const MANAGER_PATTERN = [1,1,0,1,1,1,0,1,0,1];
+const MANAGER_PATTERN = [1,1,1,1,0,1,1,1,0,1];
 let managerGains = [];
 function getManagerScore(upToQuestion){
   return managerGains.slice(0, upToQuestion+1).reduce((a,b)=>a+b,0);
@@ -814,6 +814,14 @@ function showLeaderboard(){
   renderBoard(st);
   document.getElementById('lb-status').textContent=statusText(st);
   document.getElementById('lb-overlay-sub').textContent+=` · You: ${score} · ${MANAGER_NAME}: ${getManagerScore(cQ)}`;
+  // Show individual score breakdown on the Your Team card
+  const youCard = document.getElementById('lb-cards').querySelector('.lb-card.you');
+  if (youCard) {
+    const nameEl = youCard.querySelector('.lb-card-name');
+    if (nameEl) {
+      nameEl.innerHTML = `Your Team<br><span style="font-size:0.68rem;color:#D4AE52;font-weight:600;opacity:0.9;">You: ${score} &nbsp;·&nbsp; ${MANAGER_NAME}: ${getManagerScore(cQ)}</span>`;
+    }
+  }
   // Manager message after every question; wording matched with the individual version
   let msg=last.wasCorrect
     ? 'Correct. That counts toward our ranking.'
