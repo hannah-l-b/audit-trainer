@@ -506,7 +506,7 @@ const CIRC      = 188.5;
 const STREAK_MESSAGES = {};
 for(let n=2;n<=10;n++) STREAK_MESSAGES[n]={msg:`${n} in a row. Don't lose your team's streak.`,cls:""};
 // Teammate points follow a fixed pattern (7 of 10), identical for every participant
-const MANAGER_PATTERN = [1,1,1,1,0,1,1,1,0,1];
+const MANAGER_PATTERN = [1,1,0,1,1,1,0,1,0,1];
 let managerGains = [];
 function getManagerScore(upToQuestion){
   return managerGains.slice(0, upToQuestion+1).reduce((a,b)=>a+b,0);
@@ -765,7 +765,7 @@ function standingsAt(q){
   return {rows,average,gap:Math.round(mine-average),rank:rows.findIndex(r=>r.you)+1,above:mine>=average};
 }
 function statusText(st){
-  if(st.above) return "Your team is not currently flagged.";
+  if(st.above) return "Your team will not be flagged.";
   return `Your team is ${Math.abs(st.gap)} pts below the review line.`;
 }
 function boardRows(st,cls){
@@ -814,21 +814,15 @@ function showLeaderboard(){
   renderBoard(st);
   document.getElementById('lb-status').textContent=statusText(st);
   document.getElementById('lb-overlay-sub').textContent+=` · You: ${score} · ${MANAGER_NAME}: ${getManagerScore(cQ)}`;
-  // Show individual score breakdown on the Your Team card
-  const youCard = document.getElementById('lb-cards').querySelector('.lb-card.you');
-  if (youCard) {
-    const nameEl = youCard.querySelector('.lb-card-name');
-    if (nameEl) {
-      nameEl.innerHTML = `Your Team<br><span style="font-size:0.68rem;color:#D4AE52;font-weight:600;opacity:0.9;">You: ${score} &nbsp;·&nbsp; ${MANAGER_NAME}: ${getManagerScore(cQ)}</span>`;
-    }
-  }
-  // Manager message after every question; wording matched with the individual version
-  let msg=last.wasCorrect
-    ? 'Correct. That counts toward our ranking.'
-    : "Missed. That affects our ranking. Let's focus on the next one.";
-  if(managerGains[cQ]===0) msg+=last.wasCorrect?' I missed that one.':' I missed that one too.';
-  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME}: ${msg}`;
-  document.getElementById('lb-ticker').style.display='';
+  // Manager message only after the participant misses or times out, as in the individual version
+  const ticker=document.getElementById('lb-ticker');
+  if(!last.wasCorrect){
+    let msg="Missed. That affects our ranking. Let's focus on the next one.";
+    if(managerGains[cQ]===0) msg+=' I missed that one too.';
+    else msg="Missed. That affects our ranking. We'll get the next one.";
+    document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME}: ${msg}`;
+    ticker.style.display='';
+  } else ticker.style.display='none';
   const cont=document.getElementById('lb-continue');
   cont.classList.remove('visible');
   setTimeout(()=>cont.classList.add('visible'), 2000);
