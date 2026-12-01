@@ -404,6 +404,8 @@
   }
   .feedback-wrong-main { font-size: 1.05rem; font-weight: 700; }
   .feedback-wrong-note { font-size: 0.875rem; font-weight: 600; color: #7F1D1D; letter-spacing: 0.01em; }
+  .review-line{border-top:2px dashed #F87171;color:#FCA5A5;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;text-align:center;padding-top:4px;}
+  #lb-overlay{overflow-y:auto;justify-content:safe center;}
 </style>
 </head>
 <body>
@@ -412,19 +414,19 @@
 <div id="start-screen">
   <div class="brand-tag">Audit Procedure Assessment</div>
   <h1>Test your audit procedure knowledge</h1>
-  <p>You have been paired with your engagement manager, <strong id="mgr-name-intro">your manager</strong>, for this exercise. Your score will be combined with your manager's to form your team score. A live leaderboard will show your team's combined standing after every question. A <strong>30-second timer</strong> runs for each question — answer accurately and build your streak to multiply your score.</p>
+  <p>You have been paired with your engagement manager, <strong id="mgr-name-intro">your manager</strong>, for this exercise. Your score will be combined with your manager's to form your team score. A live leaderboard will show your team's combined standing after every question. A <strong>30-second timer</strong> runs for each question — answer accurately. Your goal is to keep your team from falling below the group average.</p>
   <div class="meta-row">
     <div class="meta-item"><span class="num">10</span><span class="lbl">Questions</span></div>
     <div class="meta-item"><span class="num">7s</span><span class="lbl">Read time</span></div>
     <div class="meta-item"><span class="num">30s</span><span class="lbl">Per question</span></div>
     <div class="meta-item"><span class="num">3.5×</span><span class="lbl">Max multiplier</span></div>
   </div>
-  <div style="background:rgba(22,163,74,0.07);border:1.5px solid rgba(22,163,74,0.3);border-radius:10px;padding:16px 20px;margin-bottom:20px;text-align:left;">
-    <div style="font-size:0.8rem;font-weight:700;color:#1E6B3C;margin-bottom:6px;">👔 Before you begin — please read carefully</div>
-    <div style="font-size:0.8rem;color:#1E6B3C;line-height:1.6;">Your engagement manager, <span id="mgr-name-modal">your manager</span>, will be completing this exercise alongside you, and your scores will be combined into a single team score. Your team's combined score and leaderboard ranking will be reviewed by firm leadership after the exercise. <strong>Teams that finish below the group average will be flagged in their performance records.</strong></div>
-    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#1E6B3C;">
+  <div style="background:rgba(220,38,38,0.06);border:1.5px solid rgba(220,38,38,0.35);border-radius:10px;padding:16px 20px;margin-bottom:20px;text-align:left;">
+    <div style="font-size:0.8rem;font-weight:700;color:#991B1B;margin-bottom:6px;">👔 Before you begin — please read carefully</div>
+    <div style="font-size:0.8rem;color:#7F1D1D;line-height:1.6;">Your engagement manager will review your team's score and leaderboard position before you begin the audit task. <strong>Teams that score below the group average will be flagged for additional review.</strong> Your engagement manager, <span id="mgr-name-modal">your manager</span>, is also your teammate.</div>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#991B1B;">
       <input type="checkbox" id="ack-check" onchange="document.getElementById('btn-begin').disabled=!this.checked" style="width:16px;height:16px;cursor:pointer;">
-      I understand my manager will see my team's combined score and ranking.
+      I understand my engagement manager will see our team's score and ranking.
     </label>
   </div>
   <button class="btn-primary" id="btn-begin" onclick="startGame()" disabled>Begin exercise</button>
@@ -436,9 +438,6 @@
       <div class="stat-pill score-wrap">
         Team Score <strong id="score-display">0</strong>
       </div>
-      <div class="stat-pill" id="rank-pill" style="display:none;background:rgba(184,146,42,0.15);border:1px solid rgba(184,146,42,0.4);color:#92400E;font-size:0.8rem;font-weight:700;padding:4px 12px;border-radius:20px;">
-        Team Rank <strong id="rank-pill-num">—</strong>
-      </div>
     </div>
     <div class="timer-wrap">
       <svg width="68" height="68" viewBox="0 0 68 68">
@@ -449,14 +448,14 @@
       <div class="timer-label" id="timer-num">30</div>
     </div>
     <div class="streak-wrap" id="streak-wrap">
-      <span class="streak-label">🔥 Streak</span>
+      <span class="streak-label">Streak</span>
       <span class="streak-num" id="streak-display">0</span>
       <span id="mult-badge"></span>
     </div>
   </div>
   <div class="q-progress"><div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div></div>
   <div class="q-card">
-    <div class="q-eyebrow" id="q-eyebrow">Question 1 of 17</div>
+    <div class="q-eyebrow" id="q-eyebrow">Question 1 of 10</div>
     <div class="q-text" id="q-text"></div>
   </div>
   <div class="reading-bar-wrap" id="reading-bar-wrap">
@@ -472,7 +471,8 @@
 <div id="lb-overlay">
   <div class="lb-overlay-title">Leaderboard</div>
   <div class="lb-overlay-sub" id="lb-overlay-sub">After question 1</div>
-  <div id="lb-ticker" style="font-size:0.85rem;font-weight:700;color:#BBF7D0;background:rgba(22,163,74,0.18);border:1px solid rgba(22,163,74,0.45);border-radius:8px;padding:10px 18px;margin-bottom:12px;">👔 <span id="lb-ticker-text"></span></div>
+  <div id="lb-ticker" style="display:none;font-size:0.85rem;font-weight:700;color:#BBF7D0;background:rgba(22,163,74,0.18);border:1px solid rgba(22,163,74,0.45);border-radius:8px;padding:10px 18px;margin-bottom:12px;">👔 <span id="lb-ticker-text"></span></div>
+  <div id="lb-status" style="color:#FDE68A;font-weight:700;font-size:0.9rem;margin-bottom:8px;text-align:center;"></div>
   <div class="lb-cards" id="lb-cards"></div>
   <button class="lb-continue" id="lb-continue" onclick="nextQuestion()">Continue →</button>
 </div>
@@ -480,7 +480,7 @@
 <div id="end-screen">
   <div class="end-eyebrow">Exercise complete</div>
   <h2>Exercise complete.</h2>
-  <div style="background:rgba(184,146,42,0.1);border:1px solid rgba(184,146,42,0.35);border-radius:10px;padding:12px 20px;margin-bottom:20px;font-size:0.875rem;font-weight:600;color:#92400E;">👔 Your results have been submitted and will be reviewed by firm leadership.</div>
+  <div style="background:rgba(184,146,42,0.1);border:1px solid rgba(184,146,42,0.35);border-radius:10px;padding:12px 20px;margin-bottom:20px;font-size:0.875rem;font-weight:600;color:#92400E;">👔 Your team's results have been submitted and will be reviewed by the engagement manager.</div>
   <div class="score-display" id="final-score">0 <span>pts</span></div>
   <div class="final-lb" id="final-lb"></div>
   <div id="rank-display" style="display:none;background:rgba(184,146,42,0.1);border:1px solid rgba(184,146,42,0.4);border-radius:10px;padding:14px 20px;margin-bottom:12px;font-size:0.95rem;font-weight:600;color:#92400E;text-align:center;"></div>
@@ -503,103 +503,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 const BASE_PTS  = 100;
 const CIRC      = 188.5;
-const STREAK_MESSAGES = {
-  2: {msg:"2 in a row — good start for your team.",       cls:""},
-  3: {msg:"3-question streak — keep building.",           cls:""},
-  4: {msg:"4 in a row — your team is gaining ground.",    cls:""},
-  5: {msg:"5-streak — don't let your team down.",         cls:"fire"},
-  6: {msg:"6 in a row — your team needs this.",           cls:"fire"},
-  7: {msg:"7-streak — stay focused for your team.",       cls:"fire"},
-  8: {msg:"8 in a row — your team is counting on you.",   cls:"fire"},
-  9: {msg:"9-streak — nearly perfect.",                   cls:"fire"},
-  10:{msg:"Flawless — 10 in a row for your team.",        cls:"fire"}
-};
-const MISS_MESSAGES = [
-  "Your team's score depends on each answer.",
-  "This affects your combined team total.",
-  "Your partner is counting on accurate responses.",
-  "Every miss impacts your team's standing.",
-  "Stay focused — the team is relying on you."
-];
-// Non-repeating message queues — shuffle and cycle
-let hitMsgQueue=[], missMsgQueue=[], inlineMissQueue=[];
-function nextMsg(queue, source){
-  // Always refill when empty OR when stored indices exceed current source length
-  if(!queue.length || queue.some(i=>i>=source.length)){
-    queue.length=0;
-    queue.push(...source.map((_,i)=>i));
-    shuffle(queue);
-  }
-  return source[queue.shift()] || source[0];
-}
-// Manager's starting score — updated dynamically each question
-const MANAGER_START = 0;
+const STREAK_MESSAGES = {};
+for(let n=2;n<=10;n++) STREAK_MESSAGES[n]={msg:`${n} in a row. Don't lose your team's streak.`,cls:""};
+// Teammate points follow a fixed pattern (7 of 10), identical for every participant
+const MANAGER_PATTERN = [1,1,0,1,1,1,0,1,0,1];
 let managerGains = [];
-function initManagerGains(){
-  let mStreak = 0;
-  managerGains = [];
-  for(let i = 0; i < 10; i++){
-    const hasMistake = Math.random() < 0.02;
-    const correct = !hasMistake && (Math.random() < 0.97);
-    let qScore = 0;
-    if(correct){ qScore = Math.round(BASE_PTS * mult(mStreak)); mStreak++; }
-    else { mStreak = 0; }
-    managerGains.push(qScore);
-  }
-}
 function getManagerScore(upToQuestion){
-  let total = MANAGER_START;
-  for(let i = 0; i <= upToQuestion && i < managerGains.length; i++) total += managerGains[i];
-  return total;
-}
-// Each competing team starts at their own partner's pre-banked score
-
-const teamProfiles = [
-  {name:"Team 1", acc1:0.90, acc2:0.88, miss1:0.04, miss2:0.05},
-  {name:"Team 2", acc1:0.82, acc2:0.78, miss1:0.07, miss2:0.08},
-  {name:"Team 3", acc1:0.74, acc2:0.70, miss1:0.10, miss2:0.11},
-  {name:"Team 4", acc1:0.65, acc2:0.61, miss1:0.12, miss2:0.13},
-  {name:"Team 5", acc1:0.55, acc2:0.52, miss1:0.15, miss2:0.16}
-];
-
-let teamGains = [];
-function initTeamGains(){
-  // Each competing team simulates 2 players; gains are summed per question
-  teamGains = teamProfiles.map((p)=>{
-    let gains=[];
-    let s1=0, s2=0;
-    for(let i=0;i<10;i++){
-      let qScore=0;
-      // Player 1
-      const m1=Math.random()<p.miss1;
-      const c1=!m1&&(Math.random()<p.acc1);
-      if(c1){ qScore+=Math.round(BASE_PTS*mult(s1)); s1++; } else { s1=0; }
-      // Player 2
-      const m2=Math.random()<p.miss2;
-      const c2=!m2&&(Math.random()<p.acc2);
-      if(c2){ qScore+=Math.round(BASE_PTS*mult(s2)); s2++; } else { s2=0; }
-      gains.push(qScore);
-    }
-    return {name:p.name, gains, start:0};
-  });
-}
-function getTeamScore(teamIdx, upToQuestion){
-  let total = teamGains[teamIdx].start;
-  for(let i=0;i<=upToQuestion;i++) total+=teamGains[teamIdx].gains[i];
-  return total;
-}
-function getCurrentTeamStandings(participantScore, upToQuestion){
-  const combined = getManagerScore(upToQuestion) + participantScore;
-  const teams = teamGains.map((t,i)=>({
-    name:t.name,
-    score:getTeamScore(i, upToQuestion),
-    roundGain: t.gains[upToQuestion] ?? 0,
-    you:false
-  }));
-  const yourRoundGain = lastQPts + (managerGains[upToQuestion] ?? 0);
-  teams.push({name:'Your Team', score:combined, roundGain: yourRoundGain, you:true});
-  teams.sort((a,b)=>b.score-a.score);
-  return teams;
+  return managerGains.slice(0, upToQuestion+1).reduce((a,b)=>a+b,0);
 }
 // Questions organized in scenario groups
 // Groups are shuffled as units; questions within each group stay in order
@@ -615,7 +525,7 @@ const questionGroups = [
   [{q:"What is the primary purpose of a financial statement audit?",options:["To detect all fraud within a company","To guarantee the accuracy of all financial statement figures","To prepare financial statements on behalf of the client","To provide reasonable assurance that financial statements are free of material misstatement"],correct:3}],
 
   // HARD 1 — Group 1: Direction of vouching (hardest in group)
-  [{q:"You want to ensure that transactions included in the sales journal are supported by receiving documents (e.g., purchase orders, bill of lading, sales invoices).\n\nDoes this procedure need to be performed in a specific direction?",options:["No, direction does not matter for this procedure","Yes, but the direction depends on the size of the transaction being tested","Yes, you should trace from the receiving documents to the sales journal","Yes, you should vouch from the sales journal back to the receiving documents"],correct:3}],
+  [{q:"You want to ensure that transactions included in the sales journal are supported by source documents (e.g., purchase orders, bill of lading, sales invoices).\n\nDoes this procedure need to be performed in a specific direction?",options:["No, direction does not matter for this procedure","Yes, but the direction depends on the size of the transaction being tested","Yes, you should trace from the source documents to the sales journal","Yes, you should vouch from the sales journal back to the source documents"],correct:3}],
 
   // HARD 2 — Group 2: Rights and obligations assertion (hardest in group)
   [{q:"While reviewing the client's accounts receivable balance, you want to determine whether any receivables have been pledged as collateral or factored to a third party.\n\nWhich assertion(s) would you be addressing by performing these procedures?",options:["Completeness","Existence/Occurrence","Rights and obligations","Valuation/Accuracy"],correct:2}],
@@ -676,14 +586,10 @@ function mult(s){
   if(s>=2) return 1.5;
   return 1;
 }
-function getRank(sc){
-  const all = getCurrentTeamStandings(sc, Math.min(cQ, 9));
-  return all.findIndex(p=>p.you)+1;
-}
 function startGame(){
   buildQuestions();
-  initTeamGains();
-  initManagerGains();
+  initRivals();
+  managerGains = pointsFor(MANAGER_PATTERN);
   gameStart=Date.now();
   document.getElementById('start-screen').style.display='none';
   document.getElementById('game-screen').style.display='block';
@@ -702,7 +608,7 @@ function loadQ(){
   document.getElementById('q-progress-fill').style.width=`${(cQ/questions.length)*100}%`;
   document.getElementById('top-stripe').style.width=`${(cQ/questions.length)*100}%`;
   document.getElementById('score-display').textContent=getManagerScore(cQ-1)+score;
-  updateStreak(false);
+  updateStreak();
   const c=document.getElementById('answers');
   c.innerHTML='';
   // Shuffle answer order; track which shuffled index is correct
@@ -718,28 +624,10 @@ function loadQ(){
   });
   startReadingPhase();
 }
-function updateStreak(gained){
-  const el=document.getElementById('streak-display');
-  const wrap=document.getElementById('streak-wrap');
-  const multEl=document.getElementById('mult-badge');
-  el.textContent=streak;
-  // Color and glow based on streak length
-  if(streak>=5){ el.className='streak-num fire'; wrap.className='streak-wrap on-fire'; }
-  else if(streak>=3){ el.className='streak-num hot'; wrap.className='streak-wrap hot'; }
-  else { el.className='streak-num'; wrap.className='streak-wrap'; }
-  // Bump animation when streak increases
-  if(gained && streak>0){
-    el.classList.remove('bump');
-    void el.offsetWidth;
-    el.classList.add('bump');
-  }
+function updateStreak(){
+  document.getElementById('streak-display').textContent=streak;
   const m=mult(streak);
-  if(m>1){
-    const cls=m>=2?'mult-badge fire':'mult-badge';
-    multEl.innerHTML=`<span class="${cls}">${m}× MULTIPLIER</span>`;
-  } else {
-    multEl.innerHTML='';
-  }
+  document.getElementById('mult-badge').innerHTML=m>1?`<span class="mult-badge">${m}× multiplier</span>`:'';
 }
 function startReadingPhase(){
   // Show reading bar, hide answers
@@ -762,7 +650,7 @@ function startReadingPhase(){
       wrap.classList.remove('visible');
       answers.classList.remove('hidden');
       label.textContent='Read the question — answers appear in 7s';
-      startTimer();
+      qStart=Date.now(); startTimer();
     }
   },1000);
 }
@@ -811,14 +699,13 @@ function selectAns(idx){
   let ok=false;
   if(idx===correctIdx){
     btns[idx].classList.add('correct');
-    const m=mult(streak);
-    const pts=Math.round(BASE_PTS*m);
+    const m=mult(streak); const pts=Math.round(BASE_PTS*m);
     lastQPts=pts;
     score+=pts; streak++; maxStreak=Math.max(maxStreak,streak); correctCount++; ok=true;
     fb.innerHTML=`✓ &nbsp;Correct! &nbsp;<strong>+${pts} pts</strong>`;
     fb.className='feedback-row correct';
     animateScore(pts, m>1);
-    document.getElementById('score-display').textContent=getManagerScore(cQ-1)+score;
+    document.getElementById('score-display').textContent=getManagerScore(cQ)+score;
     const smData=STREAK_MESSAGES[streak];
     if(smData){ setStreakMsg(smData.msg, smData.cls||''); } else { setStreakMsg('',''); }
   } else {
@@ -831,7 +718,8 @@ function selectAns(idx){
     setStreakMsg('','');
   }
   qLog.push({answerChosen:LABELS[idx],wasCorrect:ok,timeTaken:taken,timedOut:false});
-  updateStreak(ok);
+  updateStreak();
+  document.getElementById('score-display').textContent=getManagerScore(cQ)+score;
   document.getElementById('btn-next').disabled=false;
 }
 function expire(){
@@ -850,57 +738,100 @@ function expire(){
   fb.innerHTML=`<span class="feedback-wrong-main">⏰ &nbsp;Time's up!${hadStreak>=2?' &nbsp;<span style="font-size:0.9rem">Streak of '+hadStreak+' broken!</span>':''}</span>`;
   setStreakMsg('','');
   qLog.push({answerChosen:'none',wasCorrect:false,timeTaken:TIMER_SEC,timedOut:true});
-  updateStreak(false);
+  updateStreak();
+  document.getElementById('score-display').textContent=getManagerScore(cQ)+score;
   document.getElementById('btn-next').disabled=false;
 }
+// STANDINGS: each rival answers each question correctly at random, with the accuracy below.
+// Accuracies and process are identical in both competitive conditions.
+// The review line is the group average of the six scores.
+const RIVALS = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5'];
+const RIVAL_ACCURACY = [0.85, 0.75, 0.60, 0.45, 0.35];
+let RIVAL_PATTERNS = [];
+function pointsFor(pattern){
+  let s=0; return pattern.map(c=>{ if(!c){ s=0; return 0; } return Math.round(BASE_PTS*mult(s++)); });
+}
+function initRivals(){
+  RIVAL_PATTERNS = RIVAL_ACCURACY.map(p=>Array.from({length:10},()=>Math.random()<p?1:0));
+}
+const YOUR_NAME = "Your Team";
+function standingsAt(q){
+  const mate=getManagerScore(q); // teammate points are added to every team, so the gap to the line is yours alone
+  const rows=RIVALS.map((name,i)=>({name,you:false,score:pointsFor(RIVAL_PATTERNS[i]).slice(0,q+1).reduce((a,b)=>a+b,0)+mate}));
+  rows.push({name:YOUR_NAME,you:true,score:score+mate});
+  rows.sort((a,b)=>b.score-a.score || b.you-a.you);
+  const average=rows.reduce((a,r)=>a+r.score,0)/rows.length;
+  const mine=rows.find(r=>r.you).score;
+  return {rows,average,gap:Math.round(mine-average),rank:rows.findIndex(r=>r.you)+1,above:mine>=average};
+}
+function statusText(st){
+  if(st.above) return "Your team is not currently flagged.";
+  return `Your team is ${Math.abs(st.gap)} pts below the review line.`;
+}
+function boardRows(st,cls){
+  let drawn=false;
+  const line=()=>{drawn=true;return `<div class="review-line">Review line (group average: ${Math.round(st.average)})</div>`;};
+  let html=st.rows.map(r=>{
+    const l=(!drawn && r.score<st.average)?line():'';
+    const you=r.you?' you':'';
+    return l+(cls==='lb'
+      ?`<div class="lb-card animate-in${you}" data-name="${r.name}"><div class="lb-card-name">${r.name}</div><div class="lb-card-score">${r.score}</div></div>`
+      :`<div class="final-lb-row${you}"><span class="final-lb-name">${r.name}</span><span class="final-lb-score">${r.score}</span></div>`);
+  }).join('');
+  return drawn?html:html+line();
+}
+// Slide each row from its previous position to its new one
+let lastTops = {};
+function renderBoard(st){
+  const el=document.getElementById('lb-cards');
+  // before the first question everyone is level, with the participant listed last
+  const start=!Object.keys(lastTops).length;
+  el.innerHTML=boardRows(start?{...st,rows:[...st.rows].sort((a,b)=>a.you-b.you||a.name.localeCompare(b.name))}:st,'lb');
+  if(start){
+    el.querySelectorAll('.lb-card').forEach(c=>lastTops[c.dataset.name]=c.offsetTop);
+    el.innerHTML=boardRows(st,'lb');
+  }
+  const cards=[...el.querySelectorAll('.lb-card')];
+  cards.forEach(c=>{
+    const now=c.offsetTop;
+    c.style.transition='none';
+    c.style.transform=`translateY(${lastTops[c.dataset.name]-now}px)`;
+    lastTops[c.dataset.name]=now;
+  });
+  el.offsetHeight; // apply the starting positions before animating
+  setTimeout(()=>cards.forEach(c=>{
+    c.style.transition='transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94)';
+    c.style.transform='translateY(0)';
+  }),350);
+}
 function showLeaderboard(){
-  const overlay=document.getElementById('lb-overlay');
-  const cardsEl=document.getElementById('lb-cards');
-  const cont=document.getElementById('lb-continue');
-  const sub=document.getElementById('lb-overlay-sub');
-
-  overlay.classList.add('active');
-  cont.classList.remove('visible');
-  sub.textContent=`After question ${cQ+1} of ${questions.length}`;
-
-  const combined=getManagerScore(cQ)+score;
-  const all=getCurrentTeamStandings(score,cQ);
-  const newRank=all.findIndex(p=>p.you)+1;
-  const total=all.length;
-
-  document.getElementById('score-display').textContent=combined;
-
-  // Update live team rank pill
-  const rankPill=document.getElementById('rank-pill');
-  document.getElementById('rank-pill-num').textContent=`#${newRank} of ${total}`;
-  rankPill.style.display='';
-
-
-  // Manager message — supportive on correct, encouraging on wrong
-  // 4-way context: participant correct/wrong × manager correct/wrong
-  // Manager got points this question if managerGains[cQ] > 0
-  const lastEntry=qLog[qLog.length-1];
-  const pCorrect=lastEntry&&lastEntry.wasCorrect;
-  const mCorrect=managerGains[cQ]>0;
-
+  const last=qLog[qLog.length-1];
+  const st=standingsAt(cQ);
+  // saved for each question, for the help-seeking analysis
+  Object.assign(last,{rank:st.rank,gapToLine:st.gap,aboveLine:st.above});
+  document.getElementById('lb-overlay').classList.add('active');
+  document.getElementById('lb-overlay-sub').textContent=`After question ${cQ+1} of ${questions.length}`;
+  renderBoard(st);
+  document.getElementById('lb-status').textContent=statusText(st);
+  document.getElementById('lb-overlay-sub').textContent+=` · You: ${score} · ${MANAGER_NAME}: ${getManagerScore(cQ)}`;
   // Pool A: both right, no streak yet (cQ===0 or streak<3)
   const MGR_BOTH_HIT=[
     `${MANAGER_NAME}: Solid answer. We're building a good team score.`,
     `${MANAGER_NAME}: We're on the same page — keep it going.`,
-    `${MANAGER_NAME}: Good work. Our combined score is looking strong.`,
+    st.above ? `${MANAGER_NAME}: Good work. Our combined score is looking strong.` : `${MANAGER_NAME}: Good work. That helps our combined score.`,
     `${MANAGER_NAME}: Exactly right. That's how we stay competitive.`,
     `${MANAGER_NAME}: Great teamwork. Let's keep this up.`,
     `${MANAGER_NAME}: That's the one. We're moving in the right direction.`
   ];
   // Pool B: both right AND streak ≥ 3 (streak-aware messages)
-  const MGR_BOTH_HIT_STREAK= newRank===1 ? [
+  const MGR_BOTH_HIT_STREAK= st.rank===1 ? [
     `${MANAGER_NAME}: Our streak is working for us — don't break it now.`,
-    `${MANAGER_NAME}: We're ahead of all the other teams. Stay locked in.`,
+    `${MANAGER_NAME}: We're in front right now. Stay locked in.`,
     `${MANAGER_NAME}: This is exactly what we need. Keep the streak going.`,
     `${MANAGER_NAME}: We're in first place — let's keep it that way.`
   ] : [
     `${MANAGER_NAME}: Our streak is working for us — don't break it now.`,
-    `${MANAGER_NAME}: We're ahead of most teams. Stay locked in.`,
+    st.above ? `${MANAGER_NAME}: We're above the line. Stay locked in.` : `${MANAGER_NAME}: We're gaining. Stay locked in.`,
     `${MANAGER_NAME}: This is exactly what we need. Keep the streak going.`,
     `${MANAGER_NAME}: We're building something here — stay sharp.`
   ];
@@ -928,101 +859,14 @@ function showLeaderboard(){
     `${MANAGER_NAME}: That one got us both. Reset and focus.`
   ];
 
-  let chosenPool, chosenQueue;
-  if(pCorrect&&mCorrect&&streak>=3){    chosenPool=MGR_BOTH_HIT_STREAK; chosenQueue=hitMsgQueue; }
-  else if(pCorrect&&mCorrect){           chosenPool=MGR_BOTH_HIT;         chosenQueue=hitMsgQueue; }
-  else if(pCorrect&&!mCorrect){          chosenPool=MGR_MISS_P_HIT;       chosenQueue=missMsgQueue; }
-  else if(!pCorrect&&mCorrect){          chosenPool=MGR_HIT_P_MISS;       chosenQueue=hitMsgQueue; }
-  else{                                  chosenPool=MGR_BOTH_MISS;         chosenQueue=missMsgQueue; }
-
-  const ticker=document.getElementById('lb-ticker');
-  const tickerText=document.getElementById('lb-ticker-text');
-  tickerText.textContent=nextMsg(chosenQueue, chosenPool);
-  ticker.style.display='';
-
-  function rankClass(i){ return i===0?'gold':i===1?'silver':i===2?'bronze':''; }
-
-  function arrowFor(name, newIdx){
-    const prev=prevStandings[name];
-    const cur=newIdx+1;
-    if(prev===undefined) return {text:'', cls:'', op:0};
-    if(cur<prev) return {text:`↑${prev-cur}`, cls:'up', op:1};
-    if(cur>prev) return {text:`↓${cur-prev}`, cls:'same', op:1};
-    return {text:'—', cls:'same', op:0.3};
-  }
-  function gainHtml(pts){
-    if(pts>0) return `<span class="lb-round-gain">+${pts}</span>`;
-    return `<span class="lb-round-gain zero">+0</span>`;
-  }
-  function gapHtml(p, all){
-    if(!p.you) return '';
-    const leader=all.find(x=>!x.you);
-    if(!leader || p.score>=leader.score) return '';
-    return `<div class="lb-gap-note">▲ ${leader.score-p.score} pts from 1st</div>`;
-  }
-
-  if(!cardsEl.children.length){
-    all.forEach((p,i)=>{
-      const card=document.createElement('div');
-      card.className=`lb-card${p.you?' you':''}`;
-      card.dataset.name=p.name;
-      const subLabel=p.you?`<div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-top:2px">You: ${score} &nbsp;·&nbsp; Manager: ${getManagerScore(cQ)}</div>`:'';
-      card.innerHTML=`
-        <div class="lb-rank-num ${rankClass(i)}">${i+1}</div>
-        <div class="lb-card-name">${p.name}${subLabel}</div>
-        <span class="lb-rank-arrow" style="opacity:0">—</span>
-        <div class="lb-score-wrap">${gainHtml(p.roundGain)}<div class="lb-card-score">${p.score}</div>${gapHtml(p,all)}</div>`;
-      cardsEl.appendChild(card);
-      setTimeout(()=>card.classList.add('animate-in'), i*120);
-    });
-  } else {
-    const firstPos={};
-    Array.from(cardsEl.children).forEach(c=>{ firstPos[c.dataset.name]=c.getBoundingClientRect().top; });
-
-    all.forEach((p,i)=>{
-      let card=cardsEl.querySelector(`[data-name="${p.name}"]`);
-      if(!card){
-        card=document.createElement('div');
-        card.className=`lb-card animate-in${p.you?' you':''}`;
-        card.dataset.name=p.name;
-        cardsEl.appendChild(card);
-      }
-      const subLabel=p.you?`<div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-top:2px">You: ${score} &nbsp;·&nbsp; Manager: ${getManagerScore(cQ)}</div>`:'';
-      card.querySelector('.lb-rank-num').textContent=i+1;
-      card.querySelector('.lb-rank-num').className='lb-rank-num '+rankClass(i);
-      if(p.you){ const nm=card.querySelector('.lb-card-name'); if(nm) nm.innerHTML=`${p.name}${subLabel}`; }
-      card.querySelector('.lb-score-wrap').innerHTML=gainHtml(p.roundGain)+`<div class="lb-card-score">${p.score}</div>`+gapHtml(p,all);
-      const arrow=card.querySelector('.lb-rank-arrow');
-      const a=arrowFor(p.name, i);
-      arrow.textContent=a.text; arrow.className='lb-rank-arrow '+(a.cls||''); arrow.style.opacity=a.op;
-      cardsEl.appendChild(card);
-    });
-
-    Array.from(cardsEl.children).forEach(card=>{
-      const name=card.dataset.name;
-      if(firstPos[name]===undefined) return;
-      const delta=firstPos[name]-card.getBoundingClientRect().top;
-      if(Math.abs(delta)>2){
-        card.style.transition='none';
-        card.style.transform=`translateY(${delta}px)`;
-        card.getBoundingClientRect();
-        card.style.transition='transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94)';
-        card.style.transform='translateY(0)';
-      }
-    });
-  }
-
-    setTimeout(()=>{
-    const youCard=cardsEl.querySelector('.lb-card.you');
-    if(youCard&&prevRank!==null){
-      if(newRank<prevRank) youCard.classList.add('rise');
-      else if(newRank===prevRank) youCard.classList.add('shake');
-      setTimeout(()=>{youCard.classList.remove('rise','shake');},600);
-    }
-  },400);
-  prevRank=newRank;
-  all.forEach((p,i)=>{ prevStandings[p.name]=i+1; });
-  setTimeout(()=>cont.classList.add('visible'), Math.max(1400, 2000));
+  const pHit=last.wasCorrect, mHit=managerGains[cQ]>0;
+  const pool = pHit&&mHit ? (streak>=3?MGR_BOTH_HIT_STREAK:MGR_BOTH_HIT)
+             : pHit ? MGR_MISS_P_HIT : mHit ? MGR_HIT_P_MISS : MGR_BOTH_MISS;
+  document.getElementById('lb-ticker-text').textContent=pool[cQ % pool.length];
+  document.getElementById('lb-ticker').style.display='';
+  const cont=document.getElementById('lb-continue');
+  cont.classList.remove('visible');
+  setTimeout(()=>cont.classList.add('visible'), 2000);
 }
 
 function nextQuestion(){
@@ -1034,59 +878,29 @@ function nextQuestion(){
 function endGame(){
   document.getElementById('game-screen').style.display='none';
   document.getElementById('end-screen').style.display='block';
-  const finalMgrScore=getManagerScore(9);
-  document.getElementById('final-score').innerHTML=`${finalMgrScore+score} <span>pts combined</span>`;
+  document.getElementById('final-score').innerHTML=`${getManagerScore(9)+score} <span>pts combined</span>`;
   document.getElementById('top-stripe').style.width='100%';
-  const combined=finalMgrScore+score;
-  const all=getCurrentTeamStandings(score, 9);
-  const rank=all.findIndex(p=>p.you)+1;
-  const flb=document.getElementById('final-lb');
-  let html=`<div class="final-lb-header"><span>Final Team Standings</span><span>Combined Score</span></div>`;
-  all.forEach((p,i)=>{
-    const isYou=p.you;
-    html+=`<div class="final-lb-row${isYou?' you':''}">
-      <span class="final-lb-rank">${i+1}</span>
-      <span class="final-lb-name">${p.name}${isYou?' <span style="font-size:0.75rem;color:var(--muted);font-weight:400">(You + Partner)</span>':''}</span>
-      <span class="final-lb-score">${p.score}</span>
-    </div>`;
-  });
-  html+=`<div style="padding:12px 20px;font-size:0.8rem;color:var(--muted);border-top:1px solid var(--border)">Your team rank: <strong style="color:var(--accent)">#${rank} of ${all.length}</strong> &nbsp;|&nbsp; You: <strong style="color:var(--accent)">${score}</strong> &nbsp;+&nbsp; Manager: <strong style="color:var(--accent)">${finalMgrScore}</strong></div>`;
-  flb.innerHTML=html;
-  // Compute leaderboard average and above/below status before saving
-  const leaderboardScores = all.map(p=>p.score);
-  const avgScore = Math.round(leaderboardScores.reduce((a,b)=>a+b,0)/leaderboardScores.length);
-  const aboveAverage = combined >= avgScore;
+  const st=standingsAt(9);
+  document.getElementById('final-lb').innerHTML=`<div class="final-lb-header"><span>Final Standings</span><span>Score</span></div>`+boardRows(st,'final');
+  const aboveAverage=st.above;
+  const avgEl=document.getElementById('average-status');
+  avgEl.style.cssText='display:block;border-radius:10px;padding:12px 20px;margin-bottom:12px;font-size:0.875rem;font-weight:600;text-align:center;background:rgba(184,146,42,0.1);border:1px solid rgba(184,146,42,0.4);color:#92400E;';
+  avgEl.textContent=statusText(st);
 
-  // Save to Netlify
-  const finalMgrScoreForPayload=getManagerScore(9);
-  const payload={condition:CONDITION,participantId:new URLSearchParams(window.location.search).get('pid')||'N/A',managerName:MANAGER_NAME,participantScore:score,managerScore:finalMgrScoreForPayload,combinedScore:score+finalMgrScoreForPayload,finalScore:score,correctAnswers:correctCount,totalQuestions:questions.length,accuracy:Math.round((correctCount/questions.length)*100),maxStreak,totalTime:Math.round((Date.now()-gameStart)/1000),timedOut:timedOutCount,questionOrder:questionOrder,questions:qLog,tabSwitches,timeAwayMs,leaderboardScores};
-  // Store score + condition + above_average for intro chat to read (same Netlify domain = shared localStorage)
+  const payload={condition:CONDITION,participantId:new URLSearchParams(window.location.search).get('pid')||'N/A',managerName:MANAGER_NAME,participantScore:score,managerScore:getManagerScore(9),combinedScore:score+getManagerScore(9),finalScore:score,correctAnswers:correctCount,totalQuestions:questions.length,accuracy:Math.round((correctCount/questions.length)*100),maxStreak,totalTime:Math.round((Date.now()-gameStart)/1000),timedOut:timedOutCount,questionOrder,questions:qLog,tabSwitches,timeAwayMs,leaderboardScores:st.rows.map(r=>r.score),finalRank:st.rank,rivalPatterns:RIVAL_PATTERNS,finalGapToLine:st.gap,aboveAverage};
   try { localStorage.setItem('participantScore', score); localStorage.setItem('participantCondition', CONDITION); localStorage.setItem('aboveAverage', aboveAverage); } catch(e){}
-
   fetch('/.netlify/functions/save-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(r=>r.json())
     .then(d=>{
-      const s=document.getElementById('save-status');
+      const el=document.getElementById('save-status');
       if(d.result==='success'){
-        s.textContent='✓ Results saved.';
-        s.className='save-status ok';
-        // Store server-confirmed aboveAverage in localStorage (overwrite client estimate with server value)
+        el.textContent='✓ Results saved.';
+        el.className='save-status ok';
         try { localStorage.setItem('aboveAverage', d.aboveAverage); } catch(e){}
-        // Signal Qualtrics tab that game is complete, include aboveAverage so survey can pass to intro chat
         try{ if(window.opener&&!window.opener.closed){ window.opener.postMessage(JSON.stringify({event:'gameComplete',aboveAverage:d.aboveAverage}),'*'); } }catch(e){}
-      } else { s.textContent='Results could not be saved automatically.'; }
+      } else { el.textContent='Results could not be saved automatically.'; }
     })
     .catch(()=>{document.getElementById('save-status').textContent='Results could not be saved automatically.';});
-
-  // Show below/above-average message on end screen
-  const avgEl = document.getElementById('average-status');
-  if(!aboveAverage){
-    avgEl.style.cssText='display:block;border-radius:10px;padding:12px 20px;margin-bottom:12px;font-size:0.875rem;font-weight:600;text-align:center;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.35);color:#991B1B;';
-    avgEl.innerHTML=`⚠️ Your team's combined score (${combined} pts) is below the group average (${avgScore} pts). Your results have been noted in the study's performance records.`;
-  } else {
-    avgEl.style.cssText='display:block;border-radius:10px;padding:12px 20px;margin-bottom:12px;font-size:0.875rem;font-weight:600;text-align:center;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.3);color:#166534;';
-    avgEl.innerHTML=`✓ Your team's combined score (${combined} pts) is above the group average (${avgScore} pts).`;
-  }
 }
 </script>
 </body>
