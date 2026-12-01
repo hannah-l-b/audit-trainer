@@ -819,7 +819,7 @@ function showLeaderboard(){
     ? 'Correct. That counts toward our ranking.'
     : "Missed. That affects our ranking. Let's focus on the next one.";
   if(managerGains[cQ]===0) msg+=last.wasCorrect?' I missed that one.':' I missed that one too.';
-  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME} (engagement manager): ${msg}`;
+  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME}: ${msg}`;
   document.getElementById('lb-ticker').style.display='';
   const cont=document.getElementById('lb-continue');
   cont.classList.remove('visible');
