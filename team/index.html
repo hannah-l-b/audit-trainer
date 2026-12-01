@@ -471,7 +471,7 @@
 <div id="lb-overlay">
   <div class="lb-overlay-title">Leaderboard</div>
   <div class="lb-overlay-sub" id="lb-overlay-sub">After question 1</div>
-  <div id="lb-ticker" style="display:none;font-size:0.85rem;font-weight:700;color:#BBF7D0;background:rgba(22,163,74,0.18);border:1px solid rgba(22,163,74,0.45);border-radius:8px;padding:10px 18px;margin-bottom:12px;">👔 <span id="lb-ticker-text"></span></div>
+  <div id="lb-ticker" style="display:none;font-size:0.85rem;font-weight:700;color:#FDE68A;background:rgba(184,146,42,0.18);border:1px solid rgba(184,146,42,0.45);border-radius:8px;padding:10px 18px;margin-bottom:12px;">👔 <span id="lb-ticker-text"></span></div>
   <div id="lb-status" style="color:#FDE68A;font-weight:700;font-size:0.9rem;margin-bottom:8px;text-align:center;"></div>
   <div class="lb-cards" id="lb-cards"></div>
   <button class="lb-continue" id="lb-continue" onclick="nextQuestion()">Continue →</button>
@@ -814,55 +814,12 @@ function showLeaderboard(){
   renderBoard(st);
   document.getElementById('lb-status').textContent=statusText(st);
   document.getElementById('lb-overlay-sub').textContent+=` · You: ${score} · ${MANAGER_NAME}: ${getManagerScore(cQ)}`;
-  // Pool A: both right, no streak yet (cQ===0 or streak<3)
-  const MGR_BOTH_HIT=[
-    `${MANAGER_NAME}: Solid answer. We're building a good team score.`,
-    `${MANAGER_NAME}: We're on the same page — keep it going.`,
-    st.above ? `${MANAGER_NAME}: Good work. Our combined score is looking strong.` : `${MANAGER_NAME}: Good work. That helps our combined score.`,
-    `${MANAGER_NAME}: Exactly right. That's how we stay competitive.`,
-    `${MANAGER_NAME}: Great teamwork. Let's keep this up.`,
-    `${MANAGER_NAME}: That's the one. We're moving in the right direction.`
-  ];
-  // Pool B: both right AND streak ≥ 3 (streak-aware messages)
-  const MGR_BOTH_HIT_STREAK= st.rank===1 ? [
-    `${MANAGER_NAME}: Our streak is working for us — don't break it now.`,
-    `${MANAGER_NAME}: We're in front right now. Stay locked in.`,
-    `${MANAGER_NAME}: This is exactly what we need. Keep the streak going.`,
-    `${MANAGER_NAME}: We're in first place — let's keep it that way.`
-  ] : [
-    `${MANAGER_NAME}: Our streak is working for us — don't break it now.`,
-    st.above ? `${MANAGER_NAME}: We're above the line. Stay locked in.` : `${MANAGER_NAME}: We're gaining. Stay locked in.`,
-    `${MANAGER_NAME}: This is exactly what we need. Keep the streak going.`,
-    `${MANAGER_NAME}: We're building something here — stay sharp.`
-  ];
-  // Pool C: manager missed, participant got it right
-  const MGR_MISS_P_HIT=[
-    `${MANAGER_NAME}: Great answer. I missed that one — you're carrying us right now.`,
-    `${MANAGER_NAME}: You got it right. I'll need to do better on the next one.`,
-    `${MANAGER_NAME}: Nice work. I slipped up — count on me next question.`,
-    `${MANAGER_NAME}: That's on me. You held it together — let's keep moving.`,
-    `${MANAGER_NAME}: Good job. I'll make up for that miss on the next one.`
-  ];
-  // Pool D: manager got it right, participant missed
-  const MGR_HIT_P_MISS=[
-    `${MANAGER_NAME}: Don't worry about it. I covered us this round.`,
-    `${MANAGER_NAME}: Shake it off. We're still in this together.`,
-    `${MANAGER_NAME}: Got it this time. Next one is yours — stay focused.`,
-    `${MANAGER_NAME}: It's okay. We'll make it back. Stay with me.`,
-    `${MANAGER_NAME}: I've got your back. Just stay sharp on the next one.`
-  ];
-  // Pool E: both missed
-  const MGR_BOTH_MISS=[
-    `${MANAGER_NAME}: Tough one. Let's regroup and focus.`,
-    `${MANAGER_NAME}: We both missed that. Let's not let it happen again.`,
-    `${MANAGER_NAME}: We need to sharpen up — stay with me.`,
-    `${MANAGER_NAME}: That one got us both. Reset and focus.`
-  ];
-
-  const pHit=last.wasCorrect, mHit=managerGains[cQ]>0;
-  const pool = pHit&&mHit ? (streak>=3?MGR_BOTH_HIT_STREAK:MGR_BOTH_HIT)
-             : pHit ? MGR_MISS_P_HIT : mHit ? MGR_HIT_P_MISS : MGR_BOTH_MISS;
-  document.getElementById('lb-ticker-text').textContent=pool[cQ % pool.length];
+  // Manager message after every question; wording matched with the individual version
+  let msg=last.wasCorrect
+    ? 'Correct. That counts toward our ranking.'
+    : "Missed. That affects our ranking. Let's focus on the next one.";
+  if(managerGains[cQ]===0) msg+=last.wasCorrect?' I missed that one.':' I missed that one too.';
+  document.getElementById('lb-ticker-text').textContent=`${MANAGER_NAME} (engagement manager): ${msg}`;
   document.getElementById('lb-ticker').style.display='';
   const cont=document.getElementById('lb-continue');
   cont.classList.remove('visible');
